@@ -59,7 +59,8 @@
 
   var route = /^\/open\/([a-z][a-z-]*)\/?$/.exec(location.pathname);
   var pages = {
-    en: { link: "This link opens a page in the QR Tiles app.", back: "Back to Help" }
+    en: { link: "This link opens a page in the QR Tiles app.", back: "Back to Help" },
+    es: { link: "Este enlace abre una página en la app QR Tiles.", back: "Volver a Ayuda" }
   };
   var page = pages[words.lang] || pages.en;
 
