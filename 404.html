@@ -23,6 +23,8 @@
   .cta a { display:inline-block; background:var(--clay); color:#fff; text-decoration:none;
            font-weight:600; padding:13px 24px; border-radius:999px; font-size:16px; }
   .cta small { display:block; margin-top:10px; color:var(--dim); }
+  .cta small a { display:inline; background:none; color:var(--clay); padding:0; border-radius:0;
+                font-weight:500; font-size:inherit; text-decoration:underline; }
   @media (prefers-color-scheme: dark) {
     :root { --paper:#211E1B; --ink:#E8E4DF; --dim:#9A9288; --clay:#CC6B47; --rule:#3A342E; }
   }
@@ -55,7 +57,31 @@
     get: "Get QR Tiles", have: "Already have it? Open the app and scan this sticker."
   };
 
-  if (!valid) {
+  var route = /^\/open\/([a-z][a-z-]*)\/?$/.exec(location.pathname);
+  var pages = {
+    en: { link: "This link opens a page in the QR Tiles app.", back: "Back to the help" }
+  };
+  var page = pages[words.lang] || pages.en;
+
+  if (route) {
+    document.documentElement.lang = words.lang;
+    document.title = words.opening;
+    document.getElementById("headline").textContent = words.opening;
+    document.getElementById("sub").style.display = "none";
+    document.querySelector(".cta a").textContent = words.get;
+    var small = document.querySelector(".cta small"), back = document.createElement("a");
+    back.href = "https://newstuff.app/help/";
+    back.textContent = page.back;
+    small.textContent = "";
+    small.appendChild(back);
+    location.href = "qrtiles://open/" + route[1];
+    setTimeout(function () {
+      if (document.visibilityState === "visible") {
+        document.getElementById("headline").textContent = page.link;
+        document.getElementById("cta").style.display = "block";
+      }
+    }, 1600);
+  } else if (!valid) {
     location.replace("https://newstuff.app");
   } else {
     document.documentElement.lang = words.lang;
