@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening QR Tiles…</title>
+<style>
+  :root { --paper:#FAF8F4; --ink:#262320; --dim:#8A8378; --clay:#B8563A; --rule:#E8E2D9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--paper); color:var(--ink); min-height:100svh; display:grid;
+         place-items:center; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;
+         text-align:center; padding:24px; }
+  .mark { width:56px; height:56px; margin:0 auto 20px; border-radius:12px; background:var(--paper);
+          border:1px solid var(--rule); display:grid; place-items:center; }
+  .o { width:31px; height:31px; background:var(--clay); display:grid; place-items:center; }
+  .m { width:19px; height:19px; background:var(--paper); display:grid; place-items:center; }
+  .i { width:8px; height:8px; background:var(--clay); }
+  h1 { font-size:22px; margin-bottom:8px; letter-spacing:-0.3px; }
+  p { color:var(--dim); font-size:15px; line-height:1.5; max-width:340px; margin:0 auto; }
+  .code { font-family:ui-monospace,Menlo,monospace; letter-spacing:2px; color:var(--clay);
+          font-weight:600; }
+  .cta { display:none; margin-top:22px; }
+  .cta a { display:inline-block; background:var(--clay); color:#fff; text-decoration:none;
+           font-weight:600; padding:13px 24px; border-radius:999px; font-size:16px; }
+  .cta small { display:block; margin-top:10px; color:var(--dim); }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#211E1B; --ink:#E8E4DF; --dim:#9A9288; --clay:#CC6B47; --rule:#3A342E; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark"><div class="o"><div class="m"><div class="i"></div></div></div></div>
+  <h1 id="headline">Opening QR Tiles…</h1>
+  <p id="sub">Sticker <span class="code" id="code"></span></p>
+  <div class="cta" id="cta">
+    <a href="https://apps.apple.com/us/app/qr-tiles-home-inventory/id6799444682">Get QR Tiles</a>
+    <small>Already have it? Open the app and scan this sticker.</small>
+  </div>
+</main>
+<script>
+  var raw = location.pathname.replace(/\//g, "");
+  var code = raw.toUpperCase().replace(/[IL]/g, "1").replace(/O/g, "0");
+  var valid = /^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{6}$/.test(code);
+  var nav = navigator, first = (nav.languages && nav.languages[0]) || nav.language || "";
+  var words = /^es(?:[-_]|$)/i.test(first) ? {
+    lang: "es", opening: "Abriendo QR Tiles…", sticker: "Etiqueta",
+    belongs: "Esta etiqueta pertenece a un hogar de QR Tiles",
+    opens: function (c) { return 'La etiqueta <span class="code">' + c + "</span> se abre en la app QR Tiles."; },
+    get: "Obtén QR Tiles", have: "¿Ya la tienes? Abre la app y escanea esta etiqueta."
+  } : {
+    lang: "en", opening: "Opening QR Tiles…", sticker: "Sticker",
+    belongs: "This sticker belongs to a QR Tiles home",
+    opens: function (c) { return 'Sticker <span class="code">' + c + "</span> opens in the QR Tiles app."; },
+    get: "Get QR Tiles", have: "Already have it? Open the app and scan this sticker."
+  };
+
+  if (!valid) {
+    location.replace("https://newstuff.app");
+  } else {
+    document.documentElement.lang = words.lang;
+    document.title = words.opening;
+    document.getElementById("headline").textContent = words.opening;
+    document.getElementById("sub").firstChild.nodeValue = words.sticker + " ";
+    document.getElementById("code").textContent = code;
+    document.querySelector("#cta a").textContent = words.get;
+    document.querySelector("#cta small").textContent = words.have;
+    location.href = "qrtiles://" + code;
+    setTimeout(function () {
+      if (document.visibilityState === "visible") {
+        document.getElementById("headline").textContent = words.belongs;
+        document.getElementById("sub").innerHTML = words.opens(code);
+        document.getElementById("cta").style.display = "block";
+      }
+    }, 1600);
+  }
+</script>
+</body>
+</html>

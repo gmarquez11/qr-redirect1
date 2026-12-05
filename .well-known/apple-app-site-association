@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["8FZH853H7Z.com.marquez.qrtiles"],
+        "components": [{ "/": "/*" }]
+      }
+    ]
+  }
+}
